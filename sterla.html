@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>STERLA</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: #f5f7fb;
+        color: #1a1a1a;
+    }
+    header {
+        width: 100%;
+        padding: 15px;
+        background: #0066ff;
+        color: white;
+        font-size: 22px;
+        text-align: center;
+        font-weight: bold;
+    }
+    .container {
+        width: 90%;
+        max-width: 600px;
+        margin: auto;
+        margin-top: 40px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    input, textarea, button, select {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+    button {
+        background: #0066ff;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+    }
+    button:hover {
+        background: #004ec4;
+    }
+    .hidden {
+        display: none;
+    }
+    .nav-btn {
+        margin: 5px 0;
+    }
+    .output-box {
+        background: #eef3ff;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 10px;
+        min-height: 80px;
+        white-space: pre-wrap;
+    }
+</style>
+
+</head>
+
+<body>
+
+<header>STERLA</header>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="container">
+    <h2>Login</h2>
+    <input id="login-email" placeholder="Email" />
+    <input id="login-pass" placeholder="Password" type="password" />
+    <button onclick="login()">Login</button>
+    <p style="margin-top:10px;">No account? <a href="#" onclick="showSignup()">Sign up</a></p>
+</div>
+
+<!-- SIGNUP PAGE -->
+<div id="signupPage" class="container hidden">
+    <h2>Sign Up</h2>
+    <input id="signup-email" placeholder="Email" />
+    <input id="signup-pass" placeholder="Password" type="password" />
+    <button onclick="signup()">Create Account</button>
+    <p style="margin-top:10px;">Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="container hidden">
+    <h2>Welcome to STERLA</h2>
+
+    <button class="nav-btn" onclick="showChat()">AI Chatbot</button>
+    <button class="nav-btn" onclick="showMindmap()">Mind Map Generator</button>
+    <button class="nav-btn" onclick="showBullets()">Answer Bullet Points</button>
+    <button class="nav-btn" onclick="showWorksheet()">Worksheet Generator</button>
+    <button class="nav-btn" onclick="showQuiz()">Quiz Generator</button>
+</div>
+
+<!-- CHATBOT -->
+<div id="chatPage" class="container hidden">
+    <h2>AI Chatbot</h2>
+    <textarea id="chat-input" placeholder="Ask anything..."></textarea>
+    <button onclick="askAI('chat')">Send</button>
+    <div id="chat-output" class="output-box"></div>
+    <button onclick="back()">Back</button>
+</div>
+
+<!-- MIND MAP -->
+<div id="mindmapPage" class="container hidden">
+    <h2>Mind Map Generator</h2>
+    <textarea id="mindmap-input" placeholder="Enter topic..."></textarea>
+    <button onclick="askAI('mindmap')">Generate</button>
+    <div id="mindmap-output" class="output-box"></div>
+    <button onclick="back()">Back</button>
+</div>
+
+<!-- BULLET POINTS -->
+<div id="bulletsPage" class="container hidden">
+    <h2>Answer Bullet Points</h2>
+    <textarea id="bullets-input" placeholder="Enter question or topic"></textarea>
+    <button onclick="askAI('bullets')">Generate</button>
+    <div id="bullets-output" class="output-box"></div>
+    <button onclick="back()">Back</button>
+</div>
+
+<!-- WORKSHEET -->
+<div id="worksheetPage" class="container hidden">
+    <h2>Worksheet Generator</h2>
+    <textarea id="worksheet-input" placeholder="Enter chapter/topic"></textarea>
+    <button onclick="askAI('worksheet')">Generate</button>
+    <div id="worksheet-output" class="output-box"></div>
+    <button onclick="back()">Back</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizPage" class="container hidden">
+    <h2>Quiz Generator</h2>
+    <textarea id="quiz-input" placeholder="Enter topic"></textarea>
+    <button onclick="askAI('quiz')">Generate</button>
+    <div id="quiz-output" class="output-box"></div>
+    <button onclick="back()">Back</button>
+</div>
+
+<script>
+// LOGIN + SIGNUP (local storage)
+function showSignup(){ hideAll(); signupPage.classList.remove("hidden"); }
+function showLogin(){ hideAll(); loginPage.classList.remove("hidden"); }
+function login(){
+    if(localStorage.email === login-email.value && localStorage.pass === login-pass.value){
+        hideAll(); dashboard.classList.remove("hidden");
+    } else alert("Wrong login.");
+}
+function signup(){
+    localStorage.email = document.getElementById("signup-email").value;
+    localStorage.pass = document.getElementById("signup-pass").value;
+    showLogin();
+}
+
+// PAGE NAVIGATION
+function hideAll(){
+    document.querySelectorAll(".container").forEach(div=>div.classList.add("hidden"));
+}
+function back(){ hideAll(); dashboard.classList.remove("hidden"); }
+
+function showChat(){ hideAll(); chatPage.classList.remove("hidden"); }
+function showMindmap(){ hideAll(); mindmapPage.classList.remove("hidden"); }
+function showBullets(){ hideAll(); bulletsPage.classList.remove("hidden"); }
+function showWorksheet(){ hideAll(); worksheetPage.classList.remove("hidden"); }
+function showQuiz(){ hideAll(); quizPage.classList.remove("hidden"); }
+
+// OPENAI AI FUNCTION
+async function askAI(type){
+    let input = document.getElementById(type+"-input")?.value || document.getElementById("chat-input").value;
+    let outputBox = document.getElementById(type+"-output") || document.getElementById("chat-output");
+
+    outputBox.innerHTML = "Thinking...";
+
+    const promptMap = {
+        chat: input,
+        mindmap: "Create a structured mind map for: " + input,
+        bullets: "Write bullet-point answers for: " + input,
+        worksheet: "Generate a worksheet with questions from: " + input,
+        quiz: "Generate a 10-question MCQ quiz for: " + input,
+    };
+
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer YOUR_API_KEY_HERE"
+        },
+        body: JSON.stringify({
+            model: "gpt-4o-mini",
+            messages: [{ role: "user", content: promptMap[type] }]
+        })
+    });
+
+    const data = await response.json();
+    outputBox.innerHTML = data.choices[0].message.content;
+}
+</script>
+
+</body>
+</html>
